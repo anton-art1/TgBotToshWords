@@ -1,0 +1,10 @@
+[requires]
+sqlite3/3.54.1
+tgbot/1.14
+
+[generators]
+CMakeDeps
+CMakeToolchain
+
+[layout]
+cmake_layout
