@@ -1,6 +1,7 @@
 [requires]
 sqlite3/3.54.1
 tgbot/1.14
+boost/1.91.0
 
 [generators]
 CMakeDeps

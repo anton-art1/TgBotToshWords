@@ -1,9 +1,10 @@
 .env
+CMakeUserPresets.json
+CMakeCache.txt
 
 build/
 
 .vscode/
 .idea/
-./CMakeUserPresets.json
 
 .DS_Store
