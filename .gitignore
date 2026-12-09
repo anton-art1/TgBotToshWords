@@ -4,5 +4,6 @@ build/
 
 .vscode/
 .idea/
+CMakeUserPresets.json
 
 .DS_Store
