@@ -10,6 +10,7 @@ find_package(SQLite3 REQUIRED)
 
 add_executable(ToshWords
     src/main.cpp
+    src/keyboards/keyboards.cpp
 )
 
 target_link_libraries(ToshWords
