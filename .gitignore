@@ -3,6 +3,7 @@ CMakeUserPresets.json
 CMakeCache.txt
 
 build/
+CMakeFiles/
 
 .vscode/
 .idea/

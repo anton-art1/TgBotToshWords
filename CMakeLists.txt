@@ -19,6 +19,8 @@ add_executable(ToshWords
     src/keyboards/keyboards.cpp
     src/misc/level.cpp
     src/misc/sendMessage.cpp
+    src/database/database.cpp
+    src/repositories/userRepository.cpp
 )
 
 target_link_libraries(ToshWords
