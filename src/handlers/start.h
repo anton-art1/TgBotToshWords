@@ -1,10 +1,7 @@
 
 #pragma once
 
-#include <cstdint>
-#include <unordered_map>
-
-#include "userState.h"
+#include "../repositories/userRepository.h"
 
 namespace TgBot
 {
@@ -14,5 +11,5 @@ namespace TgBot
 
 void registerStartHandler(
     TgBot::Bot& bot,
-    std::unordered_map<int64_t, UserState>& userStates
+    UserRepository& userRepository
 );

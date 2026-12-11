@@ -21,6 +21,7 @@ add_executable(ToshWords
     src/misc/sendMessage.cpp
     src/database/database.cpp
     src/repositories/userRepository.cpp
+    src/repositories/wordRepository.cpp
 )
 
 target_link_libraries(ToshWords
@@ -52,4 +53,39 @@ if(BUILD_TESTING)
     target_link_libraries(callback_logic_tests PRIVATE Boost::headers)
 
     add_test(NAME callback_logic_tests COMMAND callback_logic_tests)
+
+    add_executable(user_repository_tests
+        tests/user_repository_test.cpp
+        src/database/database.cpp
+        src/repositories/userRepository.cpp
+        src/misc/level.cpp
+    )
+
+    target_include_directories(user_repository_tests PRIVATE src)
+    target_link_libraries(
+        user_repository_tests
+        PRIVATE
+            Boost::headers
+            SQLite::SQLite3
+    )
+
+    add_test(NAME user_repository_tests COMMAND user_repository_tests)
+
+    add_executable(word_repository_tests
+        tests/word_repository_test.cpp
+        src/database/database.cpp
+        src/repositories/userRepository.cpp
+        src/repositories/wordRepository.cpp
+        src/misc/level.cpp
+    )
+
+    target_include_directories(word_repository_tests PRIVATE src)
+    target_link_libraries(
+        word_repository_tests
+        PRIVATE
+            Boost::headers
+            SQLite::SQLite3
+    )
+
+    add_test(NAME word_repository_tests COMMAND word_repository_tests)
 endif()

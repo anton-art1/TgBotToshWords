@@ -73,3 +73,18 @@ TgBot::InlineKeyboardMarkup::Ptr createMainMenu()
 
     return keyboard;
 }
+
+
+TgBot::InlineKeyboardMarkup::Ptr createStudyModeKeyboard()
+{
+    auto keyboard = std::make_shared<TgBot::InlineKeyboardMarkup>();
+
+    keyboard->inlineKeyboard = {
+        {
+            createButton("Новые слова", "study_new"),
+            createButton("Старые слова", "study_old")
+        }
+    };
+
+    return keyboard;
+}

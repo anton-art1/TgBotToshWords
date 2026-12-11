@@ -4,6 +4,7 @@
 #include "callbackLogic.h"
 #include "../keyboards/keyboards.h"
 #include "../misc/sendMessage.h"
+#include "../repositories/wordRepository.h"
 
 namespace
 {
@@ -12,7 +13,9 @@ namespace
         int64_t chatId,
         const std::string& data,
         const CallbackResult& result,
-        const std::optional<Level>& userLevel
+        const std::optional<Level>& userLevel,
+        int64_t userId,
+        WordRepository& wordRepository
     )
     {
         switch (result.action)
@@ -64,11 +67,15 @@ namespace
                 );
                 break;
             case CallbackAction::Study:
-                bot.getApi().sendMessage(
+            {
+                sendMenu(
+                    bot,
                     chatId,
-                    "Раздел изучения слов пока в разработке."
+                    "Выбери режим изучения слов:",
+                    createStudyModeKeyboard()
                 );
                 break;
+            }
             case CallbackAction::AddWord:
                 bot.getApi().sendMessage(
                     chatId,
@@ -101,6 +108,56 @@ namespace
                     "Неизвестная команда: " + data
                 );
                 break;
+            case CallbackAction::StudyNew:
+            {
+                if (!userLevel)
+                {
+                    bot.getApi().sendMessage(
+                        chatId,
+                        "Сначала выбери свой уровень английского."
+                    );
+                    break;
+                }
+
+                const auto word{
+                    wordRepository.getRandomUnstudiedWord(userId, *userLevel)
+                };
+                if (!word)
+                {
+                    bot.getApi().sendMessage(
+                        chatId,
+                        "На твоём уровне пока нет новых слов."
+                    );
+                    break;
+                }
+
+                wordRepository.markWordAsStudied(userId, *word);
+                bot.getApi().sendMessage(chatId, "Новое слово: " + *word);
+                break;
+            }
+
+            case CallbackAction::StudyOld:
+            {
+                if (!userLevel)
+                {
+                    bot.getApi().sendMessage(
+                        chatId,
+                        "Сначала выбери свой уровень английского."
+                    );
+                    break;
+                }
+
+                const auto word{
+                    wordRepository.getRandomStudiedWord(userId, *userLevel)
+                };
+                bot.getApi().sendMessage(
+                    chatId,
+                    word
+                        ? "Слово для повторения: " + *word
+                        : "Пока нет слов для повторения."
+                );
+                break;
+            }
         }
     }
 
@@ -109,47 +166,51 @@ namespace
         int64_t userId,
         int64_t chatId,
         const std::string& data,
-        std::unordered_map<int64_t, UserState>& userStates,
-        std::unordered_map<int64_t, Level>& userLevels
+        UserRepository& userRepository,
+        WordRepository& wordRepository
     )
     {
-        std::optional<UserState> userState;
-        if (const auto stateIt{ userStates.find(userId) };
-            stateIt != userStates.end())
-        {
-            userState = stateIt->second;
-        }
+        std::optional<UserState> userState{
+            userRepository.findState(userId)
+        };
+        const auto previousState{ userState };
 
-        std::optional<Level> userLevel;
-        if (const auto levelIt{ userLevels.find(userId) };
-            levelIt != userLevels.end())
-        {
-            userLevel = levelIt->second;
-        }
+        std::optional<Level> userLevel{ userRepository.findLevel(userId) };
 
         const auto result{ processCallback(userState, userLevel, data) };
 
-        if (userState)
+        if (
+            result.action == CallbackAction::LevelSelected &&
+            userLevel
+        )
         {
-            userStates[userId] = *userState;
-        }
-        if (userLevel)
-        {
-            userLevels[userId] = *userLevel;
+            userRepository.saveLevel(userId, *userLevel);
         }
 
-        sendCallbackResult(bot, chatId, data, result, userLevel);
+        if (userState && userState != previousState)
+        {
+            userRepository.saveState(userId, *userState);
+        }
+
+        sendCallbackResult(
+            bot,
+            chatId,
+            data,
+            result,userLevel,
+            userId,
+            wordRepository
+        );
     }
 }
 
 void registerCallbackQueryHandler(
     TgBot::Bot& bot,
-    std::unordered_map<int64_t, UserState>& userStates,
-    std::unordered_map<int64_t, Level>& userLevels
+    UserRepository& userRepository,
+    WordRepository& wordRepository
 )
 {
     bot.getEvents().onCallbackQuery(
-        [&bot, &userStates, &userLevels](
+        [&bot, &userRepository, &wordRepository](
             std::shared_ptr<TgBot::CallbackQuery> query
         )
         {
@@ -169,8 +230,8 @@ void registerCallbackQueryHandler(
                 userId,
                 chatId,
                 *query->data,
-                userStates,
-                userLevels
+                userRepository,
+                wordRepository
             );
         }
     );

@@ -12,3 +12,6 @@ TgBot::InlineKeyboardMarkup::Ptr createLevelKeyboard();
 
 
 TgBot::InlineKeyboardMarkup::Ptr createMainMenu();
+
+
+TgBot::InlineKeyboardMarkup::Ptr createStudyModeKeyboard();

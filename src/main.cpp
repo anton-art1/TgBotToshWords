@@ -3,21 +3,22 @@
 #include <cstdlib>
 #include <memory>
 #include <string>
-#include <unordered_map>
-#include <cstdint>
 
 #include <tgbot/tgbot.h>
 
 #include "handlers/start.h"
 #include "handlers/callbackQuery.h"
-#include "keyboards/keyboards.h"
-#include "misc/level.h"
+#include "database/database.h"
+#include "repositories/userRepository.h"
+#include "repositories/wordRepository.h"
 
 
 int main()
 {
-    std::unordered_map<int64_t, UserState> userStates;
-    std::unordered_map<int64_t, Level> userLevels;
+    Database database{ "users.db" };
+    UserRepository userRepository{ database.handle() };
+    WordRepository wordRepository{ database.handle() };
+
 
     const char* tokenEnv{ std::getenv("TELEGRAM_BOT_TOKEN") };
 
@@ -33,8 +34,12 @@ int main()
     {
         TgBot::Bot bot{ token };
 
-        registerStartHandler(bot, userStates);
-        registerCallbackQueryHandler(bot, userStates, userLevels);
+        registerStartHandler(bot, userRepository);
+        registerCallbackQueryHandler(
+            bot,
+            userRepository,
+            wordRepository
+        );
 
         const auto me{ bot.getApi().getMe() };
 

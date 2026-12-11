@@ -40,6 +40,12 @@ Database::~Database()
 }
 
 
+sqlite3* Database::handle() const noexcept
+{
+    return db_;
+}
+
+
 void Database::execute(const char* sql)
 {
     char* errorMessage{};
@@ -66,6 +72,17 @@ void Database::initialize()
                 CHECK (level IN ('A1', 'A2', 'B1', 'B2', 'C1', 'C2'))
         );
 
+        CREATE TABLE IF NOT EXISTS user_states (
+            telegram_id INTEGER PRIMARY KEY,
+            state TEXT NOT NULL
+                CHECK (state IN (
+                    'ChoosingLevelMethod',
+                    'ChoosingLevel',
+                    'TakingLevelTest',
+                    'MainMenu'
+                ))
+        );
+
         CREATE TABLE IF NOT EXISTS words (
             id INTEGER PRIMARY KEY,
             word TEXT NOT NULL COLLATE NOCASE UNIQUE,
@@ -79,6 +96,15 @@ void Database::initialize()
                 REFERENCES words(id) ON DELETE CASCADE,
             translation TEXT NOT NULL,
             PRIMARY KEY (word_id, translation)
+        );
+
+        CREATE TABLE IF NOT EXISTS studied_words (
+            user_id INTEGER NOT NULL
+                REFERENCES users(telegram_id) ON DELETE CASCADE,
+            word_id INTEGER NOT NULL
+                REFERENCES words(id) ON DELETE CASCADE,
+            studied_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (user_id, word_id)
         );
 
         CREATE TABLE IF NOT EXISTS user_words (

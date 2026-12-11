@@ -5,7 +5,7 @@
 #include <string_view>
 
 #include "../misc/level.h"
-#include "userState.h"
+#include "../misc/userState.h"
 
 enum class CallbackAction
 {
@@ -20,6 +20,8 @@ enum class CallbackAction
     AddWord,
     Statistics,
     Settings,
+    StudyNew,
+    StudyOld,
     Unknown
 };
 

@@ -7,18 +7,21 @@
 
 void registerStartHandler(
     TgBot::Bot& bot,
-    std::unordered_map<int64_t, UserState>& userStates
+    UserRepository& userRepository
 )
 {
     bot.getEvents().onCommand(
         "start",
-        [&bot, &userStates](std::shared_ptr<TgBot::Message> message)
+        [&bot, &userRepository](std::shared_ptr<TgBot::Message> message)
         {
             const int64_t userId{
                 static_cast<int64_t>(message->from->id)
             };
 
-            userStates[userId] = UserState::ChoosingLevelMethod;
+            userRepository.saveState(
+                userId,
+                UserState::ChoosingLevelMethod
+            );
 
             TgBot::SendMessageArgs args{
                 .chatId = static_cast<int64_t>(message->chat->id),

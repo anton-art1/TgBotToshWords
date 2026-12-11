@@ -1,6 +1,7 @@
 .env
 CMakeUserPresets.json
 CMakeCache.txt
+users.db
 
 build/
 CMakeFiles/

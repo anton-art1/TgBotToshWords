@@ -43,6 +43,8 @@ CallbackResult processCallback(
 
     if (
         data == "study" ||
+        data == "study_new" ||
+        data == "study_old" ||
         data == "add_word" ||
         data == "statistics" ||
         data == "settings"
@@ -56,6 +58,14 @@ CallbackResult processCallback(
         if (data == "study")
         {
             return { CallbackAction::Study, {} };
+        }
+        if (data == "study_new")
+        {
+            return { CallbackAction::StudyNew, {} };
+        }
+        if (data == "study_old")
+        {
+            return { CallbackAction::StudyOld, {} };
         }
         if (data == "add_word")
         {

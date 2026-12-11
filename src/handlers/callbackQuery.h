@@ -1,11 +1,8 @@
 
 #pragma once
 
-#include <cstdint>
-#include <unordered_map>
-
-#include "../misc/level.h"
-#include "userState.h"
+#include "../repositories/userRepository.h"
+#include "../repositories/wordRepository.h"
 
 namespace TgBot
 {
@@ -15,6 +12,6 @@ namespace TgBot
 
 void registerCallbackQueryHandler(
     TgBot::Bot& bot,
-    std::unordered_map<int64_t, UserState>& userStates,
-    std::unordered_map<int64_t, Level>& userLevels
+    UserRepository& userRepository,
+    WordRepository& wordRepository
 );

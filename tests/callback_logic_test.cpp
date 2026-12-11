@@ -88,3 +88,21 @@ BOOST_AUTO_TEST_CASE(callback_requires_start_command)
     );
     BOOST_CHECK(!state);
 }
+
+BOOST_AUTO_TEST_CASE(study_mode_callbacks_are_recognized_from_main_menu)
+{
+    std::optional<UserState> state{ UserState::MainMenu };
+    std::optional<Level> level{ Level::A1 };
+
+    const auto newWord{ processCallback(state, level, "study_new") };
+    const auto oldWord{ processCallback(state, level, "study_old") };
+
+    BOOST_CHECK(
+        static_cast<int>(newWord.action) ==
+        static_cast<int>(CallbackAction::StudyNew)
+    );
+    BOOST_CHECK(
+        static_cast<int>(oldWord.action) ==
+        static_cast<int>(CallbackAction::StudyOld)
+    );
+}
