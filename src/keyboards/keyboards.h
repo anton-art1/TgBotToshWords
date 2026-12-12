@@ -15,3 +15,6 @@ TgBot::InlineKeyboardMarkup::Ptr createMainMenu();
 
 
 TgBot::InlineKeyboardMarkup::Ptr createStudyModeKeyboard();
+
+
+TgBot::InlineKeyboardMarkup::Ptr createStudyReviewKeyboard();

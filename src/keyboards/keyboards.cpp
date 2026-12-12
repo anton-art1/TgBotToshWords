@@ -88,3 +88,16 @@ TgBot::InlineKeyboardMarkup::Ptr createStudyModeKeyboard()
 
     return keyboard;
 }
+
+
+TgBot::InlineKeyboardMarkup::Ptr createStudyReviewKeyboard()
+{
+    auto keyboard = std::make_shared<TgBot::InlineKeyboardMarkup>();
+    keyboard->inlineKeyboard = {
+        {
+            createButton("Сдаться", "study_old_surrender")
+        }
+    };
+
+    return keyboard;
+}

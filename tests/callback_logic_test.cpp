@@ -96,6 +96,7 @@ BOOST_AUTO_TEST_CASE(study_mode_callbacks_are_recognized_from_main_menu)
 
     const auto newWord{ processCallback(state, level, "study_new") };
     const auto oldWord{ processCallback(state, level, "study_old") };
+    const auto surrender{ processCallback(state, level, "study_old_surrender") };
 
     BOOST_CHECK(
         static_cast<int>(newWord.action) ==
@@ -105,4 +106,17 @@ BOOST_AUTO_TEST_CASE(study_mode_callbacks_are_recognized_from_main_menu)
         static_cast<int>(oldWord.action) ==
         static_cast<int>(CallbackAction::StudyOld)
     );
+    BOOST_CHECK(
+        static_cast<int>(surrender.action) ==
+        static_cast<int>(CallbackAction::StudyOldSurrender)
+    );
+}
+
+BOOST_AUTO_TEST_CASE(translation_matching_ignores_russian_case_and_outer_spaces)
+{
+    const std::vector<std::string> translations{ "яблоко", "плод яблони" };
+
+    BOOST_CHECK(matchesTranslation("  ЯБЛОКО \n", translations));
+    BOOST_CHECK(matchesTranslation("Плод яблони", translations));
+    BOOST_CHECK(!matchesTranslation("груша", translations));
 }

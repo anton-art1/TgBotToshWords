@@ -20,4 +20,5 @@ enum class Level
 
 std::expected<Level, std::string> parseLevel(const std::string& data);
 
+
 std::string levelToString(Level level);

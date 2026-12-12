@@ -1,12 +1,10 @@
 
 #pragma once
 
-
 #include <optional>
 #include <cstdint>
 
 #include <sqlite3.h>
-
 
 #include "../misc/level.h"
 #include "../misc/userState.h"
