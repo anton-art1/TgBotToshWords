@@ -37,3 +37,30 @@ BOOST_AUTO_TEST_CASE(find_state_returns_empty_for_unknown_user)
 
     BOOST_CHECK(!repository.findState(42));
 }
+
+BOOST_AUTO_TEST_CASE(recently_shown_words_only_accepts_binary_text)
+{
+    Database database{ ":memory:" };
+    UserRepository users{ database.handle() };
+    users.saveLevel(42, Level::A1);
+
+    BOOST_CHECK(
+        sqlite3_exec(
+            database.handle(),
+            "INSERT INTO recently_shown_words (user_id, text) "
+            "VALUES (42, '010011')",
+            nullptr,
+            nullptr,
+            nullptr
+        ) == SQLITE_OK
+    );
+    BOOST_CHECK(
+        sqlite3_exec(
+            database.handle(),
+            "UPDATE recently_shown_words SET text = '0102' WHERE user_id = 42",
+            nullptr,
+            nullptr,
+            nullptr
+        ) == SQLITE_CONSTRAINT
+    );
+}

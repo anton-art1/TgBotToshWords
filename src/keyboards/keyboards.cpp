@@ -32,6 +32,33 @@ TgBot::InlineKeyboardMarkup::Ptr createLevelMethodKeyboard()
     return keyboard;
 }
 
+TgBot::InlineKeyboardMarkup::Ptr createLevelTestKeyboard(
+    std::size_t questionIndex,
+    const std::vector<std::string>& options
+)
+{
+    auto keyboard{ std::make_shared<TgBot::InlineKeyboardMarkup>() };
+    keyboard->inlineKeyboard.clear();
+
+    for (std::size_t index{}; index < options.size(); ++index)
+    {
+        keyboard->inlineKeyboard.push_back({
+            createButton(
+                options[index],
+                "level_test_answer:" +
+                    std::to_string(questionIndex) +
+                    ":" +
+                    std::to_string(index)
+            )
+        });
+    }
+    keyboard->inlineKeyboard.push_back({
+        createButton("Отменить тест", "level_test_cancel")
+    });
+
+    return keyboard;
+}
+
 
 TgBot::InlineKeyboardMarkup::Ptr createLevelKeyboard()
 {
@@ -63,6 +90,9 @@ TgBot::InlineKeyboardMarkup::Ptr createMainMenu()
             createButton("Изучать слова", "study")
         },
         {
+            createButton("Изучать неправильные глаголы", "study_irregular_verbs")
+        },
+        {
             createButton("Добавить слово", "add_word")
         },
         {
@@ -70,6 +100,45 @@ TgBot::InlineKeyboardMarkup::Ptr createMainMenu()
             createButton("Настройки", "settings")
         }
     };
+
+    return keyboard;
+}
+
+TgBot::InlineKeyboardMarkup::Ptr createSettingsKeyboard(bool isAdmin)
+{
+    auto keyboard{ std::make_shared<TgBot::InlineKeyboardMarkup>() };
+    keyboard->inlineKeyboard = {
+        {
+            createButton("Изменить уровень", "settings_change_level")
+        },
+        {
+            createButton("Создать тикет", "settings_support")
+        },
+        {
+            createButton("Смотреть свои тикеты", "settings_my_tickets")
+        }
+    };
+
+    if (isAdmin)
+    {
+        keyboard->inlineKeyboard.push_back({
+            createButton("Смотреть все тикеты", "settings_all_tickets")
+        });
+    }
+    keyboard->inlineKeyboard.push_back({
+        createButton("Назад", "main_menu")
+    });
+
+    return keyboard;
+}
+
+
+TgBot::InlineKeyboardMarkup::Ptr createSettingsLevelKeyboard()
+{
+    auto keyboard{ createLevelKeyboard() };
+    keyboard->inlineKeyboard.push_back({
+        createButton("Назад", "settings_cancel_level")
+    });
 
     return keyboard;
 }
@@ -83,6 +152,9 @@ TgBot::InlineKeyboardMarkup::Ptr createStudyModeKeyboard()
         {
             createButton("Новые слова", "study_new"),
             createButton("Старые слова", "study_old")
+        },
+        {
+            createButton("Назад", "main_menu")
         }
     };
 
@@ -96,6 +168,22 @@ TgBot::InlineKeyboardMarkup::Ptr createStudyReviewKeyboard()
     keyboard->inlineKeyboard = {
         {
             createButton("Сдаться", "study_old_surrender")
+        }
+    };
+
+    return keyboard;
+}
+
+
+TgBot::InlineKeyboardMarkup::Ptr createIrregularVerbPracticeKeyboard()
+{
+    auto keyboard = std::make_shared<TgBot::InlineKeyboardMarkup>();
+    keyboard->inlineKeyboard = {
+        {
+            createButton("Следующий глагол", "irregular_next")
+        },
+        {
+            createButton("Завершить", "irregular_cancel")
         }
     };
 

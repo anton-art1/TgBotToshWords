@@ -6,7 +6,7 @@ users.db
 build/
 CMakeFiles/
 
-.vscode/
+.vscode
 .idea/
 
 .DS_Store

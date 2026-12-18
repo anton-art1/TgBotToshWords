@@ -12,19 +12,30 @@
 enum class CallbackAction
 {
     StartRequired,
-    LevelTestUnavailable,
+    LevelTestStarted,
+    LevelTestAnswer,
+    LevelTestCancelled,
     ShowLevelOptions,
     LevelSelected,
     InvalidLevel,
     ChooseLevelMethodFirst,
     ChooseLevelFirst,
     Study,
+    MainMenu,
+    SettingsChangeLevel,
+    SettingsCancelLevel,
+    SettingsSupport,
+    SettingsMyTickets,
+    SettingsAllTickets,
     AddWord,
     Statistics,
     Settings,
     StudyNew,
     StudyOld,
     StudyOldSurrender,
+    StudyIrregularVerbs,
+    IrregularVerbNext,
+    IrregularVerbCancel,
     Unknown
 };
 
@@ -43,4 +54,10 @@ CallbackResult processCallback(
 bool matchesTranslation(
     std::string_view answer,
     const std::vector<std::string>& translations
+);
+
+bool matchesIrregularVerbAnswer(
+    std::string_view answer,
+    std::string_view pastSimpleForms,
+    std::string_view pastParticipleForms
 );

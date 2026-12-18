@@ -1,3 +1,4 @@
+
 cmake_minimum_required(VERSION 3.20)
 
 project(ToshWords LANGUAGES CXX)
@@ -10,17 +11,21 @@ include(CTest)
 
 find_package(TgBot REQUIRED)
 find_package(SQLite3 REQUIRED)
+find_package(Boost REQUIRED)
 
 add_executable(ToshWords
     src/main.cpp
     src/handlers/start.cpp
     src/handlers/callbackQuery.cpp
     src/handlers/callbackLogic.cpp
+    src/handlers/supportTickets.cpp
     src/keyboards/keyboards.cpp
     src/misc/level.cpp
     src/misc/sendMessage.cpp
     src/database/database.cpp
     src/repositories/userRepository.cpp
+    src/repositories/supportTicketRepository.cpp
+    src/repositories/irregularVerbRepository.cpp
     src/repositories/wordRepository.cpp
 )
 
@@ -68,8 +73,46 @@ if(BUILD_TESTING)
             Boost::headers
             SQLite::SQLite3
     )
-
     add_test(NAME user_repository_tests COMMAND user_repository_tests)
+
+    add_executable(support_ticket_repository_tests
+        tests/support_ticket_repository_test.cpp
+        src/database/database.cpp
+        src/repositories/supportTicketRepository.cpp
+    )
+
+    target_include_directories(support_ticket_repository_tests PRIVATE src)
+    target_link_libraries(
+        support_ticket_repository_tests
+        PRIVATE
+            Boost::headers
+            SQLite::SQLite3
+    )
+
+    add_test(
+        NAME support_ticket_repository_tests
+        COMMAND support_ticket_repository_tests
+    )
+
+    add_executable(irregular_verb_repository_tests
+        tests/irregular_verb_repository_test.cpp
+        src/database/database.cpp
+        src/repositories/irregularVerbRepository.cpp
+    )
+    target_include_directories(
+        irregular_verb_repository_tests
+        PRIVATE src
+    )
+    target_link_libraries(
+        irregular_verb_repository_tests
+        PRIVATE
+            Boost::headers
+            SQLite::SQLite3
+    )
+    add_test(
+        NAME irregular_verb_repository_tests
+        COMMAND irregular_verb_repository_tests
+    )
 
     add_executable(word_repository_tests
         tests/word_repository_test.cpp

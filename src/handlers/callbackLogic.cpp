@@ -1,3 +1,4 @@
+
 #include "callbackLogic.h"
 
 #include <algorithm>
@@ -62,6 +63,27 @@ namespace
 
         return normalized;
     }
+
+    bool matchesOneOfForms(
+        std::string_view answer,
+        std::string_view forms
+    )
+    {
+        while (true)
+        {
+            const auto separator{ forms.find('/') };
+            const auto form{ forms.substr(0, separator) };
+            if (normalizeAnswer(answer) == normalizeAnswer(form))
+            {
+                return true;
+            }
+            if (separator == std::string_view::npos)
+            {
+                return false;
+            }
+            forms.remove_prefix(separator + 1);
+        }
+    }
 }
 
 CallbackResult processCallback(
@@ -78,13 +100,56 @@ CallbackResult processCallback(
     if (data == "level_test")
     {
         userState = UserState::TakingLevelTest;
-        return { CallbackAction::LevelTestUnavailable, {} };
+        return { CallbackAction::LevelTestStarted, {} };
+    }
+
+    if (data == "level_test_cancel")
+    {
+        if (*userState != UserState::TakingLevelTest)
+        {
+            return { CallbackAction::ChooseLevelMethodFirst, {} };
+        }
+
+        userState = UserState::ChoosingLevelMethod;
+        return { CallbackAction::LevelTestCancelled, {} };
+    }
+
+    if (data.starts_with("level_test_answer:"))
+    {
+        if (*userState != UserState::TakingLevelTest)
+        {
+            return { CallbackAction::ChooseLevelMethodFirst, {} };
+        }
+
+        return { CallbackAction::LevelTestAnswer, std::string{ data } };
     }
 
     if (data == "level_manual")
     {
         userState = UserState::ChoosingLevel;
         return { CallbackAction::ShowLevelOptions, {} };
+    }
+
+    if (data == "settings_change_level")
+    {
+        if (*userState != UserState::MainMenu)
+        {
+            return { CallbackAction::ChooseLevelFirst, {} };
+        }
+
+        userState = UserState::ChoosingLevel;
+        return { CallbackAction::SettingsChangeLevel, {} };
+    }
+
+    if (data == "settings_cancel_level")
+    {
+        if (*userState != UserState::ChoosingLevel)
+        {
+            return { CallbackAction::ChooseLevelMethodFirst, {} };
+        }
+
+        userState = UserState::MainMenu;
+        return { CallbackAction::SettingsCancelLevel, {} };
     }
 
     if (data.starts_with("level_"))
@@ -107,12 +172,19 @@ CallbackResult processCallback(
 
     if (
         data == "study" ||
+        data == "main_menu" ||
         data == "study_new" ||
         data == "study_old" ||
         data == "study_old_surrender" ||
+        data == "study_irregular_verbs" ||
+        data == "irregular_next" ||
+        data == "irregular_cancel" ||
         data == "add_word" ||
         data == "statistics" ||
-        data == "settings"
+        data == "settings" ||
+        data == "settings_support" ||
+        data == "settings_my_tickets" ||
+        data == "settings_all_tickets"
     )
     {
         if (*userState != UserState::MainMenu)
@@ -123,6 +195,10 @@ CallbackResult processCallback(
         if (data == "study")
         {
             return { CallbackAction::Study, {} };
+        }
+        if (data == "main_menu")
+        {
+            return { CallbackAction::MainMenu, {} };
         }
         if (data == "study_new")
         {
@@ -136,6 +212,18 @@ CallbackResult processCallback(
         {
             return { CallbackAction::StudyOldSurrender, {} };
         }
+        if (data == "study_irregular_verbs")
+        {
+            return { CallbackAction::StudyIrregularVerbs, {} };
+        }
+        if (data == "irregular_next")
+        {
+            return { CallbackAction::IrregularVerbNext, {} };
+        }
+        if (data == "irregular_cancel")
+        {
+            return { CallbackAction::IrregularVerbCancel, {} };
+        }
         if (data == "add_word")
         {
             return { CallbackAction::AddWord, {} };
@@ -143,6 +231,18 @@ CallbackResult processCallback(
         if (data == "statistics")
         {
             return { CallbackAction::Statistics, {} };
+        }
+        if (data == "settings_support")
+        {
+            return { CallbackAction::SettingsSupport, {} };
+        }
+        if (data == "settings_my_tickets")
+        {
+            return { CallbackAction::SettingsMyTickets, {} };
+        }
+        if (data == "settings_all_tickets")
+        {
+            return { CallbackAction::SettingsAllTickets, {} };
         }
         return { CallbackAction::Settings, {} };
     }
@@ -170,4 +270,59 @@ bool matchesTranslation(
             return normalizeAnswer(translation) == normalizedAnswer;
         }
     );
+}
+
+
+bool matchesIrregularVerbAnswer(
+    std::string_view answer,
+    std::string_view pastSimpleForms,
+    std::string_view pastParticipleForms
+)
+{
+    const auto trimWhitespace = [](std::string_view value)
+    {
+        const auto first{ value.find_first_not_of(" \t\n\r") };
+        if (first == std::string_view::npos)
+        {
+            return std::string_view{};
+        }
+        const auto last{ value.find_last_not_of(" \t\n\r") };
+        return value.substr(first, last - first + 1);
+    };
+
+    const auto comma{ answer.find(',') };
+    std::string_view pastSimple;
+    std::string_view pastParticiple;
+    if (comma != std::string_view::npos)
+    {
+        if (answer.find(',', comma + 1) != std::string_view::npos)
+        {
+            return false;
+        }
+        pastSimple = trimWhitespace(answer.substr(0, comma));
+        pastParticiple = trimWhitespace(answer.substr(comma + 1));
+    }
+    else
+    {
+        answer = trimWhitespace(answer);
+        const auto separator{ answer.find_first_of(" \t\n\r") };
+        if (separator == std::string_view::npos)
+        {
+            return false;
+        }
+        pastSimple = answer.substr(0, separator);
+        pastParticiple = trimWhitespace(answer.substr(separator + 1));
+    }
+    if (
+        pastSimple.empty() ||
+        pastParticiple.empty() ||
+        pastSimple.find_first_of(" \t\n\r") != std::string_view::npos ||
+        pastParticiple.find_first_of(" \t\n\r") != std::string_view::npos
+    )
+    {
+        return false;
+    }
+
+    return matchesOneOfForms(pastSimple, pastSimpleForms) &&
+        matchesOneOfForms(pastParticiple, pastParticipleForms);
 }
